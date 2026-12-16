@@ -1,2 +1,7 @@
+node_modules/
+dist/
+releases/
+coverage/
+
 remarkable-googlekeep.pem
 /extras

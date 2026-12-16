@@ -1,0 +1,29 @@
+{
+  "name": "remarkable-googlekeep",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Markdown preview for Google Keep.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "bun@1.1.43",
+  "scripts": {
+    "build": "bun build.mjs",
+    "dev": "bun build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "test:watch": "bun test --watch",
+    "zip": "bun build.mjs && bun scripts/zip.mjs"
+  },
+  "dependencies": {
+    "markdown-it": "^15.1.0",
+    "markdown-it-task-lists": "^2.1.1"
+  },
+  "devDependencies": {
+    "@happy-dom/global-registrator": "^18.0.0",
+    "@types/bun": "^1.3.0",
+    "@types/chrome": "^0.1.43",
+    "@types/markdown-it": "^14.2.0",
+    "esbuild": "^0.25.12",
+    "typescript": "^5.9.3"
+  }
+}

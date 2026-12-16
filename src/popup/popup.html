@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Remarkable Google Keep</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="popup__header">
+        <img src="icons/icon48.png" alt="" width="28" height="28" />
+        <div>
+          <h1>Remarkable Google Keep</h1>
+          <p class="popup__version">v<span id="version"></span></p>
+        </div>
+      </header>
+
+      <label class="toggle">
+        <input id="enabled" type="checkbox" />
+        <span class="toggle__text">
+          <strong>Markdown previews</strong>
+          <span>Render notes written in Markdown on keep.google.com</span>
+        </span>
+      </label>
+
+      <p class="popup__hint">
+        Click a preview to edit the Markdown source. Everything stays on your device; no note
+        content leaves the page.
+      </p>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
