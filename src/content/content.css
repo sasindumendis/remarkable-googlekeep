@@ -1,0 +1,234 @@
+/*
+ * Styles for the rendered Markdown preview.
+ *
+ * Only elements that carry our own markers are styled, so Keep's own UI is
+ * left untouched. Colors use `inherit` / translucent grays so the preview
+ * works in both Keep's light and dark themes.
+ */
+
+[data-remarkable-bound]:not([data-remarkable-editing]) {
+  display: none !important;
+}
+
+.remarkable-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  box-sizing: border-box;
+  height: 28px;
+  margin: 0 4px 0 0;
+  padding: 0 10px;
+  border: 1px solid rgba(127, 127, 127, 0.45);
+  border-radius: 999px;
+  background: rgba(127, 127, 127, 0.12);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0.85;
+  /* Keep's toolbar container disables pointer events and re-enables them
+     per control; the toggle must opt back in to be clickable. */
+  pointer-events: auto;
+  position: relative;
+  z-index: 1;
+}
+
+.remarkable-toggle:hover,
+.remarkable-toggle:focus-visible {
+  opacity: 1;
+  background: rgba(127, 127, 127, 0.22);
+  outline: none;
+}
+
+.remarkable-toggle:focus-visible {
+  box-shadow: 0 0 0 2px #1a73e8;
+}
+
+.remarkable-preview {
+  display: block;
+  box-sizing: border-box;
+  min-height: 1.5em;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  line-height: 1.38;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: text;
+  outline: none;
+}
+
+.remarkable-preview[hidden] {
+  display: none !important;
+}
+
+.remarkable-preview:focus-visible {
+  outline: 2px solid #1a73e8;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.remarkable-preview > :first-child {
+  margin-top: 0;
+}
+
+.remarkable-preview > :last-child {
+  margin-bottom: 0;
+}
+
+.remarkable-preview p,
+.remarkable-preview blockquote,
+.remarkable-preview ul,
+.remarkable-preview ol,
+.remarkable-preview pre,
+.remarkable-preview table {
+  margin: 0 0 0.75em;
+}
+
+.remarkable-preview h1,
+.remarkable-preview h2,
+.remarkable-preview h3,
+.remarkable-preview h4,
+.remarkable-preview h5,
+.remarkable-preview h6 {
+  margin: 0.75em 0 0.4em;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.remarkable-preview h1 {
+  font-size: 1.6em;
+}
+
+.remarkable-preview h2 {
+  font-size: 1.35em;
+}
+
+.remarkable-preview h3 {
+  font-size: 1.15em;
+}
+
+.remarkable-preview h4,
+.remarkable-preview h5,
+.remarkable-preview h6 {
+  font-size: 1em;
+}
+
+.remarkable-preview h6 {
+  opacity: 0.7;
+}
+
+.remarkable-preview a {
+  color: #1a73e8;
+  text-decoration: underline;
+}
+
+.remarkable-preview strong {
+  font-weight: 600;
+}
+
+.remarkable-preview del {
+  opacity: 0.7;
+}
+
+.remarkable-preview hr {
+  height: 0;
+  margin: 0.75em 0;
+  border: 0;
+  border-top: 1px solid rgba(127, 127, 127, 0.4);
+}
+
+.remarkable-preview blockquote {
+  padding-left: 0.8em;
+  border-left: 3px solid rgba(127, 127, 127, 0.45);
+  opacity: 0.85;
+}
+
+.remarkable-preview ul,
+.remarkable-preview ol {
+  padding-left: 1.5em;
+}
+
+.remarkable-preview li {
+  margin: 0.15em 0;
+}
+
+.remarkable-preview li > p {
+  margin: 0;
+}
+
+.remarkable-preview ul ul,
+.remarkable-preview ul ol,
+.remarkable-preview ol ul,
+.remarkable-preview ol ol {
+  margin-bottom: 0;
+}
+
+.remarkable-preview code,
+.remarkable-preview pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.remarkable-preview code {
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+  background: rgba(127, 127, 127, 0.18);
+}
+
+.remarkable-preview pre {
+  padding: 0.6em 0.8em;
+  overflow-x: auto;
+  border-radius: 4px;
+  background: rgba(127, 127, 127, 0.14);
+  line-height: 1.4;
+}
+
+.remarkable-preview pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.remarkable-preview table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.remarkable-preview th,
+.remarkable-preview td {
+  padding: 4px 8px;
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  text-align: left;
+}
+
+.remarkable-preview th {
+  font-weight: 600;
+}
+
+.remarkable-preview img {
+  max-width: 100%;
+  height: auto;
+}
+
+.remarkable-preview input[type='checkbox'] {
+  margin: 0 0.4em 0 0;
+  vertical-align: middle;
+}
+
+.remarkable-preview li.task-list-item {
+  list-style: none;
+  margin-left: -1.4em;
+}
+
+.remarkable-preview kbd {
+  padding: 0.1em 0.4em;
+  border: 1px solid rgba(127, 127, 127, 0.5);
+  border-radius: 3px;
+  font-size: 0.85em;
+}

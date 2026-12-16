@@ -1,26 +1,30 @@
 {
-  "manifest_version": 2,
+  "manifest_version": 3,
   "name": "Remarkable Google Keep",
-  "version": "0.1.0",
-  "description": "MarkDown++ for Google Keep.",
+  "version": "1.0.0",
+  "description": "Render Google Keep notes written in Markdown into a clean preview.",
   "homepage_url": "https://github.com/sasindumendis/remarkable-googlekeep",
   "icons": {
     "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
+  "action": {
+    "default_title": "Remarkable Google Keep",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "permissions": ["storage"],
   "content_scripts": [
     {
-      "matches": [
-        "*://keep.google.com/*"
-      ],
-      "css": [
-        "content-scripts/inject.css"
-      ],
-      "js": [
-        "lib/markdown-it.min.js",
-        "content-scripts/inject.js"
-      ]
+      "matches": ["*://keep.google.com/*"],
+      "css": ["content.css"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
     }
   ]
 }
