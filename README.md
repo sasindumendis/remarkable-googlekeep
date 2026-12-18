@@ -45,13 +45,6 @@ bun run build      # outputs dist/
 bun run zip        # outputs releases/remarkable-googlekeep-<version>.zip
 ```
 
-### If Keep changes its DOM
-
-Google Keep uses obfuscated class names that change between deploys, so the adapter never relies
-on them. If previews stop appearing, open Keep's DevTools and inspect a note body, then adjust the
-label/role rules in `src/content/keep-adapter.ts` and add a case to
-`tests/keep-adapter.test.ts`.
-
 ## Credits
 
 - [markdown-it](https://github.com/markdown-it/markdown-it)

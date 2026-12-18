@@ -8,11 +8,25 @@ if (version) {
 }
 
 if (toggle) {
-  chrome.storage.sync.get({ [STORAGE_KEY]: true }, (items) => {
-    toggle.checked = items[STORAGE_KEY] !== false;
-  });
+  try {
+    chrome.storage.sync.get({ [STORAGE_KEY]: true }, (items) => {
+      if (chrome.runtime?.lastError || !items) {
+        toggle.checked = true;
+        return;
+      }
+      toggle.checked = items[STORAGE_KEY] !== false;
+    });
+  } catch {
+    toggle.checked = true;
+  }
 
   toggle.addEventListener('change', () => {
-    void chrome.storage.sync.set({ [STORAGE_KEY]: toggle.checked });
+    try {
+      chrome.storage.sync.set({ [STORAGE_KEY]: toggle.checked }, () => {
+        void chrome.runtime?.lastError;
+      });
+    } catch {
+      // Storage unavailable; nothing else to update.
+    }
   });
 }

@@ -14,7 +14,8 @@ export function createMarkdown() {
     typographer: false,
   });
 
-  md.use(taskLists, { enabled: true, label: true, labelAfter: true });
+  // Strictly render-only: checkboxes stay disabled and never write back to the note.
+  md.use(taskLists, { enabled: false, label: true, labelAfter: true });
 
   // Open links in a new tab without giving the destination access to the tab.
   const defaultLinkOpen =

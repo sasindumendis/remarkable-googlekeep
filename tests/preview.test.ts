@@ -1,5 +1,17 @@
-import { beforeEach, describe, expect, it, mock } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 import { PreviewManager } from '../src/content/preview';
+
+const managers: PreviewManager[] = [];
+
+function createManager(): PreviewManager {
+  const manager = new PreviewManager();
+  managers.push(manager);
+  return manager;
+}
+
+afterEach(() => {
+  for (const manager of managers.splice(0)) manager.destroy();
+});
 
 function mount(html: string): void {
   document.body.innerHTML = html;
@@ -56,7 +68,7 @@ describe('PreviewManager', () => {
       gridCard('<div class="rich"><p><span># Title</span></p></div>', 'My note') +
         gridCard('<p><span>**bold**</span></p>'),
     );
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
     expect(previews()).toHaveLength(0);
     expect(toggles()).toHaveLength(0);
@@ -68,7 +80,7 @@ describe('PreviewManager', () => {
     mount(openNote('<p><span># Title</span></p>'));
     const source = document.querySelector<HTMLElement>('[role="combobox"]')!;
     source.focus();
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
 
     expect(previews()).toHaveLength(1);
@@ -84,7 +96,7 @@ describe('PreviewManager', () => {
   it('places the toggle left of the pin button in the dialog header', () => {
     mount(openNote('<p><span># Title</span></p>'));
     const pin = document.querySelector<HTMLElement>('[role="button"][aria-label="Pin"]')!;
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
 
     const toggle = toggles()[0]!;
@@ -97,7 +109,7 @@ describe('PreviewManager', () => {
     mount(openNote('<p><span># Title</span></p>'));
     const source = document.querySelector<HTMLElement>('[role="combobox"]')!;
     const wrapper = source.parentElement!;
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
 
     const preview = previews()[0]!;
@@ -107,7 +119,7 @@ describe('PreviewManager', () => {
 
   it('re-attaches the toggle left of a re-rendered pin button', () => {
     mount(openNote('<p><span># Title</span></p>'));
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
     const toggle = toggles()[0]!;
 
@@ -130,7 +142,7 @@ describe('PreviewManager', () => {
     const source = document.querySelector<HTMLElement>('[role="combobox"]')!;
     source.style.paddingLeft = '16px';
     source.style.paddingRight = '16px';
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
     const preview = previews()[0]!;
     expect(preview.style.paddingLeft).toBe('16px');
@@ -143,7 +155,7 @@ describe('PreviewManager', () => {
         '<div><p><span>**bold**</span></p><p><span>second line</span></p><br><p><span>- item</span></p></div>',
       ),
     );
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
     const preview = previews()[0]!;
     expect(preview.innerHTML).toContain('<strong>bold</strong>');
@@ -155,7 +167,7 @@ describe('PreviewManager', () => {
     const row = (checked: boolean, text: string) =>
       `<div class="item"><div class="row"><div class="box"><div role="checkbox" aria-checked="${checked}"></div></div><div class="text"><p><span>${text}</span></p></div></div></div>`;
     mount(openNote(`<div><div>${row(true, 'buy milk')}${row(false, 'walk dog')}</div></div>`));
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
     const preview = previews()[0]!;
     expect(preview.innerHTML).toContain('checked');
@@ -165,7 +177,7 @@ describe('PreviewManager', () => {
 
   it('works for a read-only open note editor and renders the preview', () => {
     mount(openNote('<p><span># Read only</span></p>', false));
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
     expect(previews()).toHaveLength(1);
     expect(previews()[0]?.innerHTML).toContain('<h1>Read only</h1>');
@@ -174,7 +186,7 @@ describe('PreviewManager', () => {
   it('does not create a preview for an empty note, and typing in it stays in edit mode', () => {
     mount(openNote('<p><br></p>'));
     const source = document.querySelector<HTMLElement>('[role="combobox"]')!;
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
     expect(previews()).toHaveLength(0);
     expect(toggles()).toHaveLength(0);
@@ -194,7 +206,7 @@ describe('PreviewManager', () => {
   it('updates the preview when the note content changes in preview mode', () => {
     mount(openNote('<p><span>old</span></p>'));
     const source = document.querySelector<HTMLElement>('[role="combobox"]')!;
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
     expect(previews()[0]?.innerHTML).toContain('<p>old</p>');
 
@@ -207,7 +219,7 @@ describe('PreviewManager', () => {
 
   it('reuses the preview node on subsequent scans (no duplicates)', () => {
     mount(openNote('<p><span>hello</span></p>'));
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
     const first = previews()[0]!;
     manager.scan();
@@ -219,7 +231,7 @@ describe('PreviewManager', () => {
 
   it('removes the preview and toggle when the dialog closes', () => {
     mount(openNote('<p><span>hello</span></p>'));
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
     expect(previews()).toHaveLength(1);
     expect(toggles()).toHaveLength(1);
@@ -233,7 +245,7 @@ describe('PreviewManager', () => {
 
   it('keeps the dialog pin button intact when the dialog closes', () => {
     mount(openNote('<p><span>hello</span></p>'));
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
     expect(toggles()).toHaveLength(1);
     expect(document.querySelectorAll('[role="button"][aria-label="Pin"]')).toHaveLength(1);
@@ -246,7 +258,7 @@ describe('PreviewManager', () => {
   it('toggles between preview and raw editing via the toggle button', () => {
     mount(openNote('# Draft'));
     const editor = document.querySelector<HTMLElement>('[role="combobox"]')!;
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
     const preview = previews()[0]!;
     expect(preview.hidden).toBe(false);
@@ -274,9 +286,10 @@ describe('PreviewManager', () => {
 
   it('toggles modes with Ctrl/⌘+Enter', () => {
     mount(openNote('**shortcut**'));
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
     const preview = previews()[0]!;
+    preview.focus();
 
     document.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true, cancelable: true }),
@@ -291,13 +304,29 @@ describe('PreviewManager', () => {
     expect(toggles()[0]?.textContent).toBe('Edit');
   });
 
+  it('ignores Ctrl/⌘+Enter when focus is outside the note', () => {
+    mount(openNote('**shortcut**'));
+    const outside = document.createElement('input');
+    document.body.append(outside);
+    outside.focus();
+    const manager = createManager();
+    manager.scan();
+    const preview = previews()[0]!;
+
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true, cancelable: true }),
+    );
+    expect(preview.hidden).toBe(false);
+    expect(toggles()[0]?.textContent).toBe('Edit');
+  });
+
   it('forwards interactions when switching a read-only editor into edit mode', () => {
     mount(openNote('<p><span>plain</span></p>', false));
     const editor = document.querySelector<HTMLElement>('[role="combobox"]')!;
     const onClick = mock();
     editor.addEventListener('click', onClick);
 
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
     toggles()[0]!.click();
 
@@ -309,7 +338,7 @@ describe('PreviewManager', () => {
   it('keeps the toggle visible when a note is cleared during editing', () => {
     mount(openNote('# Draft'));
     const editor = document.querySelector<HTMLElement>('[role="combobox"]')!;
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
     toggles()[0]!.click();
 
@@ -331,7 +360,7 @@ describe('PreviewManager', () => {
   it('restores the plain editor instead of showing a stale preview when previewing a cleared note', () => {
     mount(openNote('# Draft'));
     const editor = document.querySelector<HTMLElement>('[role="combobox"]')!;
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
     toggles()[0]!.click();
 
@@ -349,7 +378,7 @@ describe('PreviewManager', () => {
   it('does not re-parse note content while editing', () => {
     mount(openNote('# Draft'));
     const editor = document.querySelector<HTMLElement>('[role="combobox"]')!;
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
     toggles()[0]!.click();
 
@@ -364,7 +393,7 @@ describe('PreviewManager', () => {
 
   it('does not intercept clicks on links inside the preview', () => {
     mount(openNote('<p><span>[site](https://example.com)</span></p>'));
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
     const link = previews()[0]!.querySelector('a')!;
     const event = new MouseEvent('click', { bubbles: true, cancelable: true });
@@ -375,7 +404,7 @@ describe('PreviewManager', () => {
   it('destroy() removes previews and toggles and restores editor attributes', () => {
     mount(openNote('<p><span>hello</span></p>'));
     const editor = document.querySelector<HTMLElement>('[role="combobox"]')!;
-    const manager = new PreviewManager();
+    const manager = createManager();
     manager.scan();
     manager.destroy();
     expect(previews()).toHaveLength(0);

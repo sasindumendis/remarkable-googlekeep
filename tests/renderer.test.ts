@@ -22,10 +22,12 @@ describe('createRenderer', () => {
     expect(html).toContain('<td>1</td>');
   });
 
-  it('renders GFM task lists', () => {
+  it('renders GFM task lists as read-only disabled checkboxes', () => {
     const html = render('- [x] done\n- [ ] todo');
     expect(html).toContain('task-list-item');
     expect(html).toContain('checked');
+    expect(html).toContain('disabled');
+    expect(html).not.toContain('task-list-item enabled');
   });
 
   it('escapes raw HTML instead of injecting it', () => {

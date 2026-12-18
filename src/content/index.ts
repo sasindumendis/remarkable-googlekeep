@@ -13,6 +13,10 @@ function loadEnabled(): Promise<boolean> {
   return new Promise((resolve) => {
     try {
       chrome.storage.sync.get({ [STORAGE_KEY]: true }, (items) => {
+        if (chrome.runtime?.lastError || !items) {
+          resolve(true);
+          return;
+        }
         resolve(items[STORAGE_KEY] !== false);
       });
     } catch {

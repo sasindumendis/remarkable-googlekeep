@@ -39,11 +39,12 @@ export class PreviewManager {
   private readonly entries = new Map<HTMLElement, Entry>();
   /** Editors first seen while empty (new note); typing in them stays in edit mode. */
   private readonly startedEmpty = new WeakSet<HTMLElement>();
+  private listening = false;
 
   constructor(options: PreviewManagerOptions = {}) {
     this.doc = options.doc ?? document;
     this.render = options.render ?? createRenderer();
-    this.doc.addEventListener('keydown', this.handleKeyDown, true);
+    this.attachKeyDown();
   }
 
   /** Number of note editors currently showing a preview. */
@@ -52,6 +53,7 @@ export class PreviewManager {
   }
 
   scan(): void {
+    this.attachKeyDown();
     const seen = new Set<HTMLElement>();
 
     for (const source of findNoteBodies(this.doc)) {
@@ -72,6 +74,7 @@ export class PreviewManager {
       this.removeEntry(source, entry);
     }
     this.entries.clear();
+    this.detachKeyDown();
   }
 
   private update(source: HTMLElement): void {
@@ -279,12 +282,37 @@ export class PreviewManager {
     return active !== null && (active === source || source.contains(active));
   }
 
+  private attachKeyDown(): void {
+    if (this.listening) return;
+    this.doc.addEventListener('keydown', this.handleKeyDown, true);
+    this.listening = true;
+  }
+
+  private detachKeyDown(): void {
+    if (!this.listening) return;
+    this.doc.removeEventListener('keydown', this.handleKeyDown, true);
+    this.listening = false;
+  }
+
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
     if (!(event.metaKey || event.ctrlKey) || event.key !== 'Enter') return;
-    const first = this.entries.entries().next().value as [HTMLElement, Entry] | undefined;
-    if (!first) return;
-    event.preventDefault();
-    event.stopPropagation();
-    this.toggle(first[0], first[1]);
+    const active = this.doc.activeElement;
+    if (!active) return;
+
+    for (const [source, entry] of this.entries) {
+      if (
+        active === source ||
+        source.contains(active) ||
+        active === entry.preview ||
+        entry.preview.contains(active) ||
+        active === entry.toggle ||
+        entry.toggle.contains(active)
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.toggle(source, entry);
+        return;
+      }
+    }
   };
 }

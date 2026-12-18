@@ -43,6 +43,7 @@ interface ChecklistRow {
  * qualifies on its own.
  */
 function findChecklistRow(el: Element): ChecklistRow | null {
+  if (el.children.length < 2) return null;
   const boxes = el.querySelectorAll('[role="checkbox"]');
   if (boxes.length !== 1) return null;
 
@@ -76,6 +77,8 @@ function findChecklistRow(el: Element): ChecklistRow | null {
  */
 export function extractText(root: Node): string {
   let out = '';
+  const rootElement = root.nodeType === 1 ? (root as Element) : null;
+  const hasCheckboxes = rootElement?.querySelector('[role="checkbox"]') != null;
 
   const appendNewline = () => {
     if (out.length > 0 && !out.endsWith('\n')) out += '\n';
@@ -100,12 +103,14 @@ export function extractText(root: Node): string {
     }
 
     // Keep checklist item: a row containing one checkbox glyph and its text.
-    const row = findChecklistRow(el);
-    if (row) {
-      appendNewline();
-      const itemText = extractText(row.textChild).replace(/\n+/g, ' ');
-      out += `${row.checked ? '- [x]' : '- [ ]'} ${itemText}\n`;
-      return;
+    if (hasCheckboxes) {
+      const row = findChecklistRow(el);
+      if (row) {
+        appendNewline();
+        const itemText = extractText(row.textChild).replace(/\n+/g, ' ');
+        out += `${row.checked ? '- [x]' : '- [ ]'} ${itemText}\n`;
+        return;
+      }
     }
 
     // Standalone Keep checkbox glyph (empty element); skip it so it does
