@@ -7,12 +7,12 @@
   "type": "module",
   "packageManager": "bun@1.1.43",
   "scripts": {
-    "build": "bun build.mjs",
-    "dev": "bun build.mjs --watch",
+    "build": "bun scripts/build.mjs",
+    "dev": "bun scripts/build.mjs --watch",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "test:watch": "bun test --watch",
-    "zip": "bun build.mjs && bun scripts/zip.mjs"
+    "zip": "bun scripts/build.mjs && bun scripts/zip.mjs"
   },
   "dependencies": {
     "markdown-it": "^15.1.0",

@@ -9,6 +9,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -24,16 +26,26 @@ jobs:
       - name: Test
         run: bun run test
 
-      - name: Build
-        run: bun run build
-
       - name: Package
         run: bun run zip
 
-      - name: Upload extension package
-        uses: actions/upload-artifact@v4
-        with:
-          name: remarkable-googlekeep
-          path: |
-            dist/
-            releases/*.zip
+      - name: Publish latest build
+        if: >-
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+          (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp releases/remarkable-googlekeep-*.zip releases/remarkable-googlekeep-latest.zip
+          if gh release view latest >/dev/null 2>&1; then
+            for asset in $(gh release view latest --json assets --jq '.assets[].name'); do
+              gh release delete-asset latest "$asset" --yes
+            done
+            gh release upload latest releases/remarkable-googlekeep-*.zip
+          else
+            gh release create latest releases/remarkable-googlekeep-*.zip \
+              --target "$GITHUB_SHA" \
+              --title "Latest build" \
+              --notes "Automated build from commit $GITHUB_SHA. Download the zip below, unzip it, and load the unpacked extension in Chrome/Edge (or unpack it for Firefox)." \
+              --latest
+          fi
